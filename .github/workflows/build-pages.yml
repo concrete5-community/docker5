@@ -26,9 +26,6 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       -
         name: Checkout
@@ -56,6 +53,16 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: gh-pages/docker5
+
+  # Separate job: deploy-pages may not see an artifact uploaded just before in the same job
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       -
         name: Deploy to GitHub Pages
         id: deployment
